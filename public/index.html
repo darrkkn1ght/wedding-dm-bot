@@ -3,92 +3,99 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LagosLife Contact & Event DM Sender</title>
+  <title>LagosLife Contact &amp; Event Messenger</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131926;
-      --card-2: #1b2335;
-      --border: rgba(255, 255, 255, 0.1);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --gold: #f59e0b;
-      --gold-2: #d97706;
-      --green: #22c55e;
-      --red: #ef4444;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --green: #16a34a;
+      --red: #dc2626;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1b2238 0%, var(--bg) 55%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px 14px 80px;
+      padding: 18px 14px 84px;
     }
-    .wrap { max-width: 620px; margin: 0 auto; }
-    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .wrap { max-width: 640px; margin: 0 auto; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
       width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      display: grid; place-items: center; font-size: 20px; color: #111;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-size: 20px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
     }
-    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
     .brand p { margin: 0; font-size: 0.78rem; color: var(--muted); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
     .hidden { display: none !important; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .tab {
-      height: 44px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--muted); font-weight: 700; cursor: pointer;
+      height: 42px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--subtle); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 0.9rem;
     }
-    .tab.active { background: var(--gold); color: #111; border-color: transparent; }
+    .tab.active { background: var(--primary); color: #fff; border-color: transparent; }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     input, textarea, select {
-      width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--text); padding: 11px 12px; font-size: 0.96rem;
+      width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); padding: 10px 12px; font-size: 0.95rem;
       margin-bottom: 10px; outline: none; font-family: inherit;
     }
-    input:focus, textarea:focus { border-color: var(--gold); }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
     .btn {
-      width: 100%; min-height: 48px; border: none; border-radius: 14px;
-      font-size: 0.98rem; font-weight: 800; cursor: pointer;
+      width: 100%; min-height: 46px; border: none; border-radius: 12px;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #111; }
-    .btn-sec { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
-    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 0.82rem; width: auto; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sec { background: var(--subtle); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #fef2f2; color: var(--red); border: 1px solid #fecaca; }
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 0.82rem; width: auto; border-radius: 9px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
     @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-    .stat-box { background: var(--card-2); border-radius: 12px; padding: 10px; text-align: center; }
-    .stat-val { font-size: 1.15rem; font-weight: 800; color: var(--gold); }
-    .stat-lbl { font-size: 0.72rem; color: var(--muted); }
+    .stat-box { background: var(--subtle); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat-val { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .chip {
       min-height: 34px; padding: 0 12px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
-      font-weight: 700; font-size: 0.8rem; cursor: pointer;
+      border: 1px solid var(--border); background: var(--subtle); color: var(--text);
+      font-weight: 600; font-size: 0.8rem; cursor: pointer;
     }
-    .chip.active { background: var(--gold); color: #111; border-color: transparent; }
+    .chip.active { background: var(--primary); color: #fff; border-color: transparent; }
     .contact-list { max-height: 290px; overflow-y: auto; display: grid; gap: 6px; margin-bottom: 10px; }
     .contact-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--card-2); padding: 10px 12px; border-radius: 12px; cursor: pointer;
+      background: var(--subtle); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 10px; cursor: pointer;
     }
-    .contact-row input[type="checkbox"] { width: 18px; min-height: 18px; margin: 0; }
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; }
-    .b-unread { background: rgba(239,68,68,0.2); color: #fca5a5; }
-    .b-online { background: rgba(34,197,94,0.2); color: #86efac; }
-    .progress { height: 10px; background: var(--card-2); border-radius: 999px; overflow: hidden; margin: 10px 0; }
-    .progress > div { height: 100%; background: linear-gradient(90deg, var(--gold), var(--green)); transition: width 0.25s; }
-    .logs { background: #080b12; border-radius: 10px; padding: 10px; font-family: monospace; font-size: 0.76rem; color: #cbd5e1; max-height: 140px; overflow-y: auto; }
+    .contact-row input[type="checkbox"] { width: 18px; min-height: 18px; margin: 0; accent-color: var(--primary); }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+    .b-unread { background: #fef2f2; color: var(--red); border: 1px solid #fecaca; }
+    .b-online { background: #f0fdf4; color: var(--green); border: 1px solid #bbf7d0; }
+    .progress { height: 10px; background: var(--subtle); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .progress > div { height: 100%; background: linear-gradient(90deg, var(--primary), var(--green)); transition: width 0.25s; }
+    .logs { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-family: ui-monospace, monospace; font-size: 0.76rem; color: #334155; max-height: 140px; overflow-y: auto; }
     .toast {
       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: #1e293b; color: #fff; padding: 11px 16px; border-radius: 12px;
-      border: 1px solid var(--border); font-weight: 700; font-size: 0.88rem; z-index: 99;
+      background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 10px;
+      font-weight: 600; font-size: 0.88rem; z-index: 99; box-shadow: 0 8px 24px rgba(15,23,42,0.2);
     }
   </style>
 </head>
@@ -96,10 +103,10 @@
   <div class="wrap">
     <div class="header">
       <div class="brand">
-        <div class="brand-icon">💍</div>
+        <div class="brand-icon">✉️</div>
         <div>
-          <h1>Contact & Wedding DM Bot</h1>
-          <p id="subTitle">Scan chats, unread &amp; friends → Send all</p>
+          <h1>LagosLife Event Messenger</h1>
+          <p id="subTitle">Contacts, Unread Chats &amp; City Directory</p>
         </div>
       </div>
       <button id="logoutBtn" class="btn btn-sec btn-sm hidden">Sign Out</button>
@@ -120,56 +127,87 @@
           <label id="twoFaLabel">2FA Code</label>
           <input id="twoFaCode" type="text" inputmode="numeric" placeholder="6-digit code" />
         </div>
-        <button id="loginBtn" class="btn btn-gold">Sign In &amp; Scan Contacts</button>
+        <button id="loginBtn" class="btn btn-primary">Sign In &amp; Load Contacts</button>
       </div>
       <div id="cookieTab" class="hidden">
         <label>Paste Session Cookie</label>
         <textarea id="cookieInput" rows="3" placeholder="ll_session=...; ll_pass=..."></textarea>
-        <button id="cookieBtn" class="btn btn-gold">Connect &amp; Scan Contacts</button>
+        <button id="cookieBtn" class="btn btn-primary">Connect &amp; Load Contacts</button>
       </div>
     </div>
 
     <!-- APP -->
     <div id="appView" class="hidden">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong>📇 Scanned Contacts (<span id="userHandle">@user</span>)</strong>
-          <button id="rescanBtn" class="btn btn-sec btn-sm">↻ Rescan</button>
-        </div>
-        <div class="stats">
-          <div class="stat-box"><div class="stat-val" id="stTotal">0</div><div class="stat-lbl">Total</div></div>
-          <div class="stat-box"><div class="stat-val" id="stUnread">0</div><div class="stat-lbl">Unread</div></div>
-          <div class="stat-box"><div class="stat-val" id="stOnline">0</div><div class="stat-lbl">Online</div></div>
-          <div class="stat-box"><div class="stat-val" id="stSelected">0</div><div class="stat-lbl">Selected</div></div>
+        <div class="tabs" style="margin-bottom:12px;">
+          <button type="button" class="tab active" id="modeContactsBtn">My Contacts</button>
+          <button type="button" class="tab" id="modeDirectoryBtn">12,000 City Directory</button>
         </div>
 
-        <div class="chips" id="filterChips">
-          <button type="button" class="chip active" data-filter="all">All</button>
-          <button type="button" class="chip" data-filter="unread">Unread Only</button>
-          <button type="button" class="chip" data-filter="online">Online Only</button>
-          <button type="button" class="chip" data-filter="chat">Chatted With</button>
+        <!-- MY CONTACTS PANE -->
+        <div id="contactsPane">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong>Scanned Contacts (<span id="userHandle">@user</span>)</strong>
+            <button id="rescanBtn" class="btn btn-sec btn-sm">↻ Rescan</button>
+          </div>
+          <div class="stats">
+            <div class="stat-box"><div class="stat-val" id="stTotal">0</div><div class="stat-lbl">Total</div></div>
+            <div class="stat-box"><div class="stat-val" id="stUnread">0</div><div class="stat-lbl">Unread</div></div>
+            <div class="stat-box"><div class="stat-val" id="stOnline">0</div><div class="stat-lbl">Online</div></div>
+            <div class="stat-box"><div class="stat-val" id="stSelected">0</div><div class="stat-lbl">Selected</div></div>
+          </div>
+
+          <div class="chips" id="filterChips">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="unread">Unread Only</button>
+            <button type="button" class="chip" data-filter="online">Online Only</button>
+            <button type="button" class="chip" data-filter="chat">Chatted With</button>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input id="searchInput" type="text" placeholder="Search @username or name..." style="margin:0;flex:1;" />
+            <button id="toggleAllBtn" type="button" class="btn btn-sec btn-sm">Select Filtered</button>
+          </div>
+
+          <div id="contactList" class="contact-list"></div>
         </div>
 
-        <div style="display:flex;gap:8px;margin-bottom:8px;">
-          <input id="searchInput" type="text" placeholder="Search @username or name..." style="margin:0;flex:1;" />
-          <button id="toggleAllBtn" type="button" class="btn btn-sec btn-sm">Select Filtered</button>
+        <!-- 12,000 CITY DIRECTORY PANE -->
+        <div id="directoryPane" class="hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>City Player Directory (<span id="dirTotal">12,000</span> usernames)</strong>
+            <span class="badge b-online" id="dirLoadedBadge">0 loaded</span>
+          </div>
+          <p style="margin:0 0 10px;font-size:0.82rem;color:var(--muted);">
+            Load a batch of city players below to promote your wedding or event beyond your existing chat list.
+          </p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label>Start From (#)</label>
+              <input id="dirOffset" type="number" min="0" value="0" />
+            </div>
+            <div>
+              <label>Batch Size (max 2,000)</label>
+              <input id="dirLimit" type="number" min="1" max="2000" value="500" />
+            </div>
+          </div>
+          <button id="loadDirBtn" type="button" class="btn btn-sec" style="margin-bottom:10px;">Load Batch from 12,000 Directory</button>
+          <div id="dirPreview" style="font-size:0.8rem;color:var(--muted);"></div>
         </div>
-
-        <div id="contactList" class="contact-list"></div>
       </div>
 
       <div class="card">
-        <label>✉️ Wedding / Event Message (use <code>{name}</code> or <code>{username}</code>)</label>
-        <textarea id="msgInput" rows="4">Hey {name}! 💍🥂 You're officially invited to my LagosLife Wedding! Come through and celebrate with us!</textarea>
+        <label>Message (supports <code>{name}</code> and <code>{username}</code>)</label>
+        <textarea id="msgInput" rows="4">Hey {name}! You're officially invited to my LagosLife Wedding! Come celebrate with us!</textarea>
         <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
-          <label style="margin:0;white-space:nowrap;">Delay:</label>
+          <label style="margin:0;white-space:nowrap;">Send Pace:</label>
           <select id="delaySelect" style="margin:0;flex:1;">
             <option value="900">0.9s (Fast)</option>
             <option value="1300" selected>1.3s (Safe / Recommended)</option>
             <option value="2200">2.2s (Extra Safe)</option>
           </select>
         </div>
-        <button id="sendBtn" class="btn btn-gold">🚀 Send Message to Selected (0)</button>
+        <button id="sendBtn" class="btn btn-primary">Send Message to Selected (0)</button>
       </div>
 
       <div id="jobsWrap"></div>
@@ -182,7 +220,9 @@
     const $ = (id) => document.getElementById(id);
     const TOKEN_KEY = "wedding_dm_token";
     let allContacts = [];
+    let directoryPlayers = [];
     let selectedKeys = new Set();
+    let activeMode = "contacts"; // "contacts" | "directory"
     let currentFilter = "all";
     let twoFaChallenge = "";
     let pollTimer = null;
@@ -227,15 +267,34 @@
       if (!pollTimer) pollTimer = setInterval(refreshJobs, 2000);
     }
 
-    document.querySelectorAll(".tab").forEach(b => {
+    document.querySelectorAll("[data-auth]").forEach(b => {
       b.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+        document.querySelectorAll("[data-auth]").forEach(x => x.classList.remove("active"));
         b.classList.add("active");
         const isCreds = b.dataset.auth === "creds";
         $("credsTab").classList.toggle("hidden", !isCreds);
         $("cookieTab").classList.toggle("hidden", isCreds);
       });
     });
+
+    function setMode(mode) {
+      activeMode = mode;
+      $("modeContactsBtn").classList.toggle("active", mode === "contacts");
+      $("modeDirectoryBtn").classList.toggle("active", mode === "directory");
+      $("contactsPane").classList.toggle("hidden", mode !== "contacts");
+      $("directoryPane").classList.toggle("hidden", mode !== "directory");
+      updateSendBtnLabel();
+    }
+    $("modeContactsBtn").addEventListener("click", () => setMode("contacts"));
+    $("modeDirectoryBtn").addEventListener("click", () => setMode("directory"));
+
+    function updateSendBtnLabel() {
+      const count = activeMode === "contacts" ? selectedKeys.size : directoryPlayers.length;
+      $("stSelected").textContent = selectedKeys.size;
+      $("sendBtn").textContent = activeMode === "contacts"
+        ? `Send Message to Selected Contacts (${count})`
+        : `Send Message to Directory Batch (${count})`;
+    }
 
     $("loginBtn").addEventListener("click", async () => {
       $("loginBtn").disabled = true;
@@ -281,11 +340,6 @@
       });
     }
 
-    function updateSelectedUI() {
-      $("stSelected").textContent = selectedKeys.size;
-      $("sendBtn").textContent = `🚀 Send Message to Selected (${selectedKeys.size})`;
-    }
-
     function renderContacts() {
       const list = getFilteredContacts();
       $("contactList").innerHTML = list.map(c => {
@@ -296,7 +350,7 @@
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
               <input type="checkbox" class="c-cb" data-k="${esc(k)}" ${checked} />
               <div style="min-width:0;">
-                <div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@${esc(c.username)} <span style="opacity:0.65;font-weight:500;">${esc(c.name !== c.username ? c.name : "")}</span></div>
+                <div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@${esc(c.username)} <span style="color:var(--muted);font-weight:500;">${esc(c.name !== c.username ? c.name : "")}</span></div>
                 <div style="font-size:0.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.lastBody || c.sources.join(", "))}</div>
               </div>
             </div>
@@ -311,10 +365,10 @@
         cb.addEventListener("change", () => {
           if (cb.checked) selectedKeys.add(cb.dataset.k);
           else selectedKeys.delete(cb.dataset.k);
-          updateSelectedUI();
+          updateSendBtnLabel();
         });
       });
-      updateSelectedUI();
+      updateSendBtnLabel();
     }
 
     async function scanContacts() {
@@ -332,6 +386,24 @@
       } catch (e) { toast(e.message); }
       finally { $("rescanBtn").disabled = false; }
     }
+
+    $("loadDirBtn").addEventListener("click", async () => {
+      $("loadDirBtn").disabled = true;
+      try {
+        const offset = Math.max(0, Number($("dirOffset").value) || 0);
+        const limit = Math.min(2000, Math.max(1, Number($("dirLimit").value) || 500));
+        const d = await api(`/api/directory?offset=${offset}&limit=${limit}`);
+        directoryPlayers = d.players || [];
+        $("dirTotal").textContent = Number(d.total || 0).toLocaleString();
+        $("dirLoadedBadge").textContent = `${directoryPlayers.length} loaded`;
+        $("dirPreview").textContent = directoryPlayers.length
+          ? `Ready: @${directoryPlayers.slice(0, 6).map(p => p.username).join(", @")} ... (${directoryPlayers.length} players)`
+          : "No players in that range.";
+        updateSendBtnLabel();
+        toast(`Loaded ${directoryPlayers.length} players from directory!`);
+      } catch (e) { toast(e.message); }
+      finally { $("loadDirBtn").disabled = false; }
+    });
 
     $("rescanBtn").addEventListener("click", scanContacts);
     $("searchInput").addEventListener("input", renderContacts);
@@ -356,9 +428,11 @@
     });
 
     $("sendBtn").addEventListener("click", async () => {
-      const targets = allContacts.filter(c => selectedKeys.has(contactKey(c)));
+      const targets = activeMode === "contacts"
+        ? allContacts.filter(c => selectedKeys.has(contactKey(c)))
+        : directoryPlayers;
       const message = $("msgInput").value.trim();
-      if (!targets.length) return toast("Select at least 1 contact.");
+      if (!targets.length) return toast(activeMode === "contacts" ? "Select at least 1 contact." : "Load a directory batch first.");
       if (!message) return toast("Enter a message.");
       $("sendBtn").disabled = true;
       try {
@@ -366,7 +440,7 @@
           method: "POST",
           body: JSON.stringify({ targets, message, delayMs: Number($("delaySelect").value) || 1300 })
         });
-        toast(`Sending to ${targets.length} contacts!`);
+        toast(`Sending to ${targets.length} recipients!`);
         refreshJobs();
       } catch (e) { toast(e.message); }
       finally { $("sendBtn").disabled = false; }

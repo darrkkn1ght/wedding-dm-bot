@@ -1,5 +1,6 @@
 import express from "express";
 import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -387,6 +388,30 @@ app.post("/api/dm/control", requireAuth, (req, res) => {
 });
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
+
+let cached12k = null;
+function load12kDirectory() {
+  if (cached12k) return cached12k;
+  try {
+    const raw = fs.readFileSync(path.join(__dirname, "data", "players_12k.txt"), "utf8");
+    cached12k = [...new Set(raw.split(/\r?\n/).map((s) => s.trim().replace(/^@/, "")).filter(Boolean))];
+  } catch {
+    cached12k = [];
+  }
+  return cached12k;
+}
+
+app.get("/api/directory", requireAuth, (req, res) => {
+  const all = load12kDirectory();
+  const offset = Math.max(0, Math.floor(Number(req.query.offset) || 0));
+  const limit = Math.min(2000, Math.max(1, Math.floor(Number(req.query.limit) || 500)));
+  const selfUser = String(req.sess.user?.username || "").toLowerCase();
+  const slice = all
+    .slice(offset, offset + limit)
+    .filter((u) => u.toLowerCase() !== selfUser)
+    .map((u) => ({ id: u, username: u, name: u }));
+  res.json({ total: all.length, offset, limit, players: slice });
+});
 
 app.listen(PORT, () => {
   console.log(`LagosLife Contact & Wedding DM Bot running on http://localhost:${PORT}`);
