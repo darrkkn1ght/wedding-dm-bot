@@ -1,0 +1,13 @@
+{
+  "name": "lagoslife-contact-dm-bot",
+  "version": "1.0.0",
+  "description": "Standalone mobile-first LagosLife Contact Scanner & Wedding/Event Mass DM Sender",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

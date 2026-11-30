@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LagosLife Contact & Event DM Sender</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131926;
+      --card-2: #1b2335;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --gold-2: #d97706;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b2238 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 80px;
+    }
+    .wrap { max-width: 620px; margin: 0 auto; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      display: grid; place-items: center; font-size: 20px; color: #111;
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .brand p { margin: 0; font-size: 0.78rem; color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .hidden { display: none !important; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      height: 44px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--muted); font-weight: 700; cursor: pointer;
+    }
+    .tab.active { background: var(--gold); color: #111; border-color: transparent; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, textarea, select {
+      width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); padding: 11px 12px; font-size: 0.96rem;
+      margin-bottom: 10px; outline: none; font-family: inherit;
+    }
+    input:focus, textarea:focus { border-color: var(--gold); }
+    .btn {
+      width: 100%; min-height: 48px; border: none; border-radius: 14px;
+      font-size: 0.98rem; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #111; }
+    .btn-sec { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 0.82rem; width: auto; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box { background: var(--card-2); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat-val { font-size: 1.15rem; font-weight: 800; color: var(--gold); }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      min-height: 34px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      font-weight: 700; font-size: 0.8rem; cursor: pointer;
+    }
+    .chip.active { background: var(--gold); color: #111; border-color: transparent; }
+    .contact-list { max-height: 290px; overflow-y: auto; display: grid; gap: 6px; margin-bottom: 10px; }
+    .contact-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-2); padding: 10px 12px; border-radius: 12px; cursor: pointer;
+    }
+    .contact-row input[type="checkbox"] { width: 18px; min-height: 18px; margin: 0; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; }
+    .b-unread { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .b-online { background: rgba(34,197,94,0.2); color: #86efac; }
+    .progress { height: 10px; background: var(--card-2); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .progress > div { height: 100%; background: linear-gradient(90deg, var(--gold), var(--green)); transition: width 0.25s; }
+    .logs { background: #080b12; border-radius: 10px; padding: 10px; font-family: monospace; font-size: 0.76rem; color: #cbd5e1; max-height: 140px; overflow-y: auto; }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: #fff; padding: 11px 16px; border-radius: 12px;
+      border: 1px solid var(--border); font-weight: 700; font-size: 0.88rem; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-icon">💍</div>
+        <div>
+          <h1>Contact & Wedding DM Bot</h1>
+          <p id="subTitle">Scan chats, unread &amp; friends → Send all</p>
+        </div>
+      </div>
+      <button id="logoutBtn" class="btn btn-sec btn-sm hidden">Sign Out</button>
+    </div>
+
+    <!-- AUTH -->
+    <div id="authCard" class="card">
+      <div class="tabs">
+        <button class="tab active" data-auth="creds">Username &amp; Pass</button>
+        <button class="tab" data-auth="cookie">Session Cookie</button>
+      </div>
+      <div id="credsTab">
+        <label>LagosLife / Vatarverse Username</label>
+        <input id="username" type="text" placeholder="@username" autocapitalize="none" />
+        <label>Password</label>
+        <input id="password" type="password" placeholder="Password" />
+        <div id="twoFaWrap" class="hidden">
+          <label id="twoFaLabel">2FA Code</label>
+          <input id="twoFaCode" type="text" inputmode="numeric" placeholder="6-digit code" />
+        </div>
+        <button id="loginBtn" class="btn btn-gold">Sign In &amp; Scan Contacts</button>
+      </div>
+      <div id="cookieTab" class="hidden">
+        <label>Paste Session Cookie</label>
+        <textarea id="cookieInput" rows="3" placeholder="ll_session=...; ll_pass=..."></textarea>
+        <button id="cookieBtn" class="btn btn-gold">Connect &amp; Scan Contacts</button>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div id="appView" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong>📇 Scanned Contacts (<span id="userHandle">@user</span>)</strong>
+          <button id="rescanBtn" class="btn btn-sec btn-sm">↻ Rescan</button>
+        </div>
+        <div class="stats">
+          <div class="stat-box"><div class="stat-val" id="stTotal">0</div><div class="stat-lbl">Total</div></div>
+          <div class="stat-box"><div class="stat-val" id="stUnread">0</div><div class="stat-lbl">Unread</div></div>
+          <div class="stat-box"><div class="stat-val" id="stOnline">0</div><div class="stat-lbl">Online</div></div>
+          <div class="stat-box"><div class="stat-val" id="stSelected">0</div><div class="stat-lbl">Selected</div></div>
+        </div>
+
+        <div class="chips" id="filterChips">
+          <button type="button" class="chip active" data-filter="all">All</button>
+          <button type="button" class="chip" data-filter="unread">Unread Only</button>
+          <button type="button" class="chip" data-filter="online">Online Only</button>
+          <button type="button" class="chip" data-filter="chat">Chatted With</button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input id="searchInput" type="text" placeholder="Search @username or name..." style="margin:0;flex:1;" />
+          <button id="toggleAllBtn" type="button" class="btn btn-sec btn-sm">Select Filtered</button>
+        </div>
+
+        <div id="contactList" class="contact-list"></div>
+      </div>
+
+      <div class="card">
+        <label>✉️ Wedding / Event Message (use <code>{name}</code> or <code>{username}</code>)</label>
+        <textarea id="msgInput" rows="4">Hey {name}! 💍🥂 You're officially invited to my LagosLife Wedding! Come through and celebrate with us!</textarea>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
+          <label style="margin:0;white-space:nowrap;">Delay:</label>
+          <select id="delaySelect" style="margin:0;flex:1;">
+            <option value="900">0.9s (Fast)</option>
+            <option value="1300" selected>1.3s (Safe / Recommended)</option>
+            <option value="2200">2.2s (Extra Safe)</option>
+          </select>
+        </div>
+        <button id="sendBtn" class="btn btn-gold">🚀 Send Message to Selected (0)</button>
+      </div>
+
+      <div id="jobsWrap"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const TOKEN_KEY = "wedding_dm_token";
+    let allContacts = [];
+    let selectedKeys = new Set();
+    let currentFilter = "all";
+    let twoFaChallenge = "";
+    let pollTimer = null;
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+    function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; } }
+    function setToken(t) { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch {} }
+    function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    function contactKey(c) { return c.id || c.username; }
+
+    async function api(url, opts = {}) {
+      const t = getToken();
+      const res = await fetch(url, {
+        ...opts,
+        headers: { "Content-Type": "application/json", ...(t ? { "x-bot-token": t } : {}), ...(opts.headers || {}) }
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.status === 401) { showAuth(); throw new Error(d.error || "Please log in."); }
+      if (!res.ok) throw new Error(d.error || "Request failed.");
+      return d;
+    }
+
+    function showAuth() {
+      $("authCard").classList.remove("hidden");
+      $("appView").classList.add("hidden");
+      $("logoutBtn").classList.add("hidden");
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    }
+
+    function showApp() {
+      $("authCard").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      $("logoutBtn").classList.remove("hidden");
+      scanContacts();
+      refreshJobs();
+      if (!pollTimer) pollTimer = setInterval(refreshJobs, 2000);
+    }
+
+    document.querySelectorAll(".tab").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        const isCreds = b.dataset.auth === "creds";
+        $("credsTab").classList.toggle("hidden", !isCreds);
+        $("cookieTab").classList.toggle("hidden", isCreds);
+      });
+    });
+
+    $("loginBtn").addEventListener("click", async () => {
+      $("loginBtn").disabled = true;
+      try {
+        if (twoFaChallenge) {
+          const d = await api("/api/auth/2fa", { method: "POST", body: JSON.stringify({ challenge: twoFaChallenge, code: $("twoFaCode").value.trim() }) });
+          setToken(d.token); twoFaChallenge = ""; showApp();
+        } else {
+          const d = await api("/api/auth/login", { method: "POST", body: JSON.stringify({ username: $("username").value.trim(), password: $("password").value }) });
+          if (d.twoFactor) {
+            twoFaChallenge = d.challenge;
+            $("twoFaWrap").classList.remove("hidden");
+            $("twoFaLabel").textContent = `2FA Code (${d.to || d.method})`;
+            toast("Enter your 2FA code.");
+          } else { setToken(d.token); showApp(); }
+        }
+      } catch (e) { toast(e.message); }
+      finally { $("loginBtn").disabled = false; }
+    });
+
+    $("cookieBtn").addEventListener("click", async () => {
+      $("cookieBtn").disabled = true;
+      try {
+        const d = await api("/api/auth/cookie", { method: "POST", body: JSON.stringify({ cookie: $("cookieInput").value.trim() }) });
+        setToken(d.token); showApp();
+      } catch (e) { toast(e.message); }
+      finally { $("cookieBtn").disabled = false; }
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      await fetch("/api/auth/logout", { method: "POST", headers: { "x-bot-token": getToken() } }).catch(() => {});
+      setToken(""); showAuth();
+    });
+
+    function getFilteredContacts() {
+      const q = $("searchInput").value.trim().toLowerCase();
+      return allContacts.filter(c => {
+        if (currentFilter === "unread" && !(c.unread > 0)) return false;
+        if (currentFilter === "online" && !c.online) return false;
+        if (currentFilter === "chat" && !c.sources.some(s => s === "chat" || s === "unread" || s === "archived")) return false;
+        if (q && !String(c.username).toLowerCase().includes(q) && !String(c.name).toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function updateSelectedUI() {
+      $("stSelected").textContent = selectedKeys.size;
+      $("sendBtn").textContent = `🚀 Send Message to Selected (${selectedKeys.size})`;
+    }
+
+    function renderContacts() {
+      const list = getFilteredContacts();
+      $("contactList").innerHTML = list.map(c => {
+        const k = contactKey(c);
+        const checked = selectedKeys.has(k) ? "checked" : "";
+        return `
+          <label class="contact-row">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <input type="checkbox" class="c-cb" data-k="${esc(k)}" ${checked} />
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@${esc(c.username)} <span style="opacity:0.65;font-weight:500;">${esc(c.name !== c.username ? c.name : "")}</span></div>
+                <div style="font-size:0.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.lastBody || c.sources.join(", "))}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:4px;flex-shrink:0;">
+              ${c.unread > 0 ? `<span class="badge b-unread">${c.unread} unread</span>` : ""}
+              ${c.online ? `<span class="badge b-online">online</span>` : ""}
+            </div>
+          </label>`;
+      }).join("") || `<div style="text-align:center;padding:20px;color:var(--muted);">No contacts match this filter.</div>`;
+
+      $("contactList").querySelectorAll(".c-cb").forEach(cb => {
+        cb.addEventListener("change", () => {
+          if (cb.checked) selectedKeys.add(cb.dataset.k);
+          else selectedKeys.delete(cb.dataset.k);
+          updateSelectedUI();
+        });
+      });
+      updateSelectedUI();
+    }
+
+    async function scanContacts() {
+      $("rescanBtn").disabled = true;
+      try {
+        const d = await api("/api/contacts");
+        $("userHandle").textContent = "@" + (d.user?.username || "player");
+        allContacts = d.contacts || [];
+        selectedKeys = new Set(allContacts.map(contactKey));
+        $("stTotal").textContent = d.summary?.total || 0;
+        $("stUnread").textContent = d.summary?.unread || 0;
+        $("stOnline").textContent = d.summary?.online || 0;
+        renderContacts();
+        toast(`Scanned ${allContacts.length} contacts!`);
+      } catch (e) { toast(e.message); }
+      finally { $("rescanBtn").disabled = false; }
+    }
+
+    $("rescanBtn").addEventListener("click", scanContacts);
+    $("searchInput").addEventListener("input", renderContacts);
+
+    $("filterChips").querySelectorAll(".chip").forEach(ch => {
+      ch.addEventListener("click", () => {
+        $("filterChips").querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+        ch.classList.add("active");
+        currentFilter = ch.dataset.filter;
+        renderContacts();
+      });
+    });
+
+    $("toggleAllBtn").addEventListener("click", () => {
+      const list = getFilteredContacts();
+      const allIn = list.length > 0 && list.every(c => selectedKeys.has(contactKey(c)));
+      for (const c of list) {
+        if (allIn) selectedKeys.delete(contactKey(c));
+        else selectedKeys.add(contactKey(c));
+      }
+      renderContacts();
+    });
+
+    $("sendBtn").addEventListener("click", async () => {
+      const targets = allContacts.filter(c => selectedKeys.has(contactKey(c)));
+      const message = $("msgInput").value.trim();
+      if (!targets.length) return toast("Select at least 1 contact.");
+      if (!message) return toast("Enter a message.");
+      $("sendBtn").disabled = true;
+      try {
+        await api("/api/dm/start", {
+          method: "POST",
+          body: JSON.stringify({ targets, message, delayMs: Number($("delaySelect").value) || 1300 })
+        });
+        toast(`Sending to ${targets.length} contacts!`);
+        refreshJobs();
+      } catch (e) { toast(e.message); }
+      finally { $("sendBtn").disabled = false; }
+    });
+
+    window.__ctrlDm = async (jobId, action) => {
+      await api("/api/dm/control", { method: "POST", body: JSON.stringify({ jobId, action }) }).catch(e => toast(e.message));
+      refreshJobs();
+    };
+
+    async function refreshJobs() {
+      try {
+        const d = await api("/api/dm/status");
+        $("jobsWrap").innerHTML = (d.jobs || []).map(j => {
+          const pct = Math.min(100, Math.round(((j.sent + j.failed) / Math.max(1, j.total)) * 100));
+          const active = j.status === "RUNNING" || j.status === "PAUSED";
+          return `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong>Broadcast (${j.sent}/${j.total} sent · ${j.failed} failed)</strong>
+                <span class="badge ${j.status === "COMPLETED" ? "b-online" : "b-unread"}">${j.status}</span>
+              </div>
+              <div class="progress"><div style="width:${pct}%"></div></div>
+              ${active ? `
+                <div style="display:flex;gap:8px;margin-bottom:8px;">
+                  <button class="btn btn-sec btn-sm" onclick="window.__ctrlDm('${j.id}','${j.status === "PAUSED" ? "resume" : "pause"}')">${j.status === "PAUSED" ? "Resume" : "Pause"}</button>
+                  <button class="btn btn-danger btn-sm" onclick="window.__ctrlDm('${j.id}','stop')">Stop</button>
+                </div>` : ""}
+              <div class="logs">${(j.logs || []).slice(-6).map(l => `<div>${esc(l)}</div>`).join("")}</div>
+            </div>`;
+        }).join("");
+      } catch {}
+    }
+
+    if (getToken()) showApp(); else showAuth();
+  </script>
+</body>
+</html>
