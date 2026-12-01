@@ -21,6 +21,24 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const sessions = new Map(); // token -> { cookie, user, jobs: [] }
 const activeWorkers = new Map(); // jobId -> { paused, cancelled }
+const resolvedIdCache = new Map(); // lowercase username -> 20-char hex userId
+
+async function resolvePlayerId(cookie, usernameOrId) {
+  const raw = String(usernameOrId || "").trim().replace(/^@/, "");
+  if (!raw) return null;
+  if (/^[a-f0-9]{16,24}$/i.test(raw)) return raw;
+  const key = raw.toLowerCase();
+  if (resolvedIdCache.has(key)) return resolvedIdCache.get(key);
+
+  const r = await fetchGame(cookie, `/api/players?q=${encodeURIComponent(raw)}`);
+  if (!r.ok || !Array.isArray(r.data?.players)) return null;
+  const exact = r.data.players.find((p) => String(p.username || "").toLowerCase() === key) || r.data.players[0];
+  if (exact?.id) {
+    resolvedIdCache.set(key, exact.id);
+    return exact.id;
+  }
+  return null;
+}
 
 function signToken(payloadObj) {
   const payload = Buffer.from(JSON.stringify(payloadObj)).toString("base64url");
@@ -325,8 +343,14 @@ app.post("/api/dm/start", requireAuth, async (req, res) => {
         if (worker.cancelled) break;
 
         const target = targets[i];
-        const to = target.id || target.username;
-        const uname = target.username || to;
+        const rawTo = target.id || target.username;
+        const uname = target.username || rawTo;
+        const to = await resolvePlayerId(req.sess.cookie, rawTo);
+        if (!to) {
+          job.failed += 1;
+          job.logs.push(`Skipped @${uname} (user ID not found)`);
+          continue;
+        }
         const personalized = messageTemplate
           .replace(/\{username\}/gi, `@${uname}`)
           .replace(/\{name\}/gi, target.name || uname);
