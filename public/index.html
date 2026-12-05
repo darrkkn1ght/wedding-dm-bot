@@ -179,7 +179,7 @@
             <span class="badge b-online" id="dirLoadedBadge">0 loaded</span>
           </div>
           <p style="margin:0 0 10px;font-size:0.82rem;color:var(--muted);">
-            Load a batch of city players below to promote your wedding or event beyond your existing chat list.
+            Load all unsent city players at once or in batches. Already-messaged players are automatically skipped so nobody gets messaged twice.
           </p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div>
@@ -187,11 +187,18 @@
               <input id="dirOffset" type="number" min="0" value="0" />
             </div>
             <div>
-              <label>Batch Size (max 2,000)</label>
-              <input id="dirLimit" type="number" min="1" max="2000" value="500" />
+              <label>Batch Size (up to all 12k+)</label>
+              <input id="dirLimit" type="number" min="1" max="20000" value="12000" />
             </div>
           </div>
-          <button id="loadDirBtn" type="button" class="btn btn-sec" style="margin-bottom:10px;">Load Batch from 12,000 Directory</button>
+          <label style="display:flex;align-items:center;gap:8px;margin:4px 0 10px;font-size:0.82rem;cursor:pointer;">
+            <input id="skipSentCheck" type="checkbox" checked style="width:auto;margin:0;" />
+            <span>Skip already-messaged players (<span id="dirSentCount">0</span> sent so far)</span>
+          </label>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button id="loadDirBtn" type="button" class="btn btn-sec" style="flex:1;">Load Unsent Players</button>
+            <button id="resetSentBtn" type="button" class="btn btn-sec btn-sm" style="width:auto;" title="Allow messaging previous recipients again">Reset Sent</button>
+          </div>
           <div id="dirPreview" style="font-size:0.8rem;color:var(--muted);"></div>
         </div>
       </div>
@@ -391,18 +398,29 @@
       $("loadDirBtn").disabled = true;
       try {
         const offset = Math.max(0, Number($("dirOffset").value) || 0);
-        const limit = Math.min(2000, Math.max(1, Number($("dirLimit").value) || 500));
-        const d = await api(`/api/directory?offset=${offset}&limit=${limit}`);
+        const limit = Math.min(20000, Math.max(1, Number($("dirLimit").value) || 12000));
+        const skipSent = $("skipSentCheck")?.checked !== false ? 1 : 0;
+        const d = await api(`/api/directory?offset=${offset}&limit=${limit}&skipSent=${skipSent}`);
         directoryPlayers = d.players || [];
         $("dirTotal").textContent = Number(d.total || 0).toLocaleString();
-        $("dirLoadedBadge").textContent = `${directoryPlayers.length} loaded`;
+        if ($("dirSentCount")) $("dirSentCount").textContent = Number(d.alreadySentCount || 0).toLocaleString();
+        $("dirLoadedBadge").textContent = `${directoryPlayers.length.toLocaleString()} loaded`;
         $("dirPreview").textContent = directoryPlayers.length
-          ? `Ready: @${directoryPlayers.slice(0, 6).map(p => p.username).join(", @")} ... (${directoryPlayers.length} players)`
-          : "No players in that range.";
+          ? `Ready: @${directoryPlayers.slice(0, 6).map(p => p.username).join(", @")} ... (${directoryPlayers.length.toLocaleString()} unsent of ${Number(d.unsentTotal || directoryPlayers.length).toLocaleString()} remaining)`
+          : "No unsent players remaining in that range.";
         updateSendBtnLabel();
-        toast(`Loaded ${directoryPlayers.length} players from directory!`);
+        toast(`Loaded ${directoryPlayers.length.toLocaleString()} players from directory!`);
       } catch (e) { toast(e.message); }
       finally { $("loadDirBtn").disabled = false; }
+    });
+
+    $("resetSentBtn")?.addEventListener("click", async () => {
+      if (!confirm("Reset already-messaged history for this account so you can message everyone again?")) return;
+      try {
+        await api("/api/directory/reset-sent", { method: "POST" });
+        if ($("dirSentCount")) $("dirSentCount").textContent = "0";
+        toast("Sent history cleared! Click Load Unsent Players.");
+      } catch (e) { toast(e.message); }
     });
 
     $("rescanBtn").addEventListener("click", scanContacts);
@@ -438,7 +456,12 @@
       try {
         await api("/api/dm/start", {
           method: "POST",
-          body: JSON.stringify({ targets, message, delayMs: Number($("delaySelect").value) || 1300 })
+          body: JSON.stringify({
+            targets,
+            message,
+            delayMs: Number($("delaySelect").value) || 1300,
+            skipDuplicates: $("skipSentCheck")?.checked !== false
+          })
         });
         toast(`Sending to ${targets.length} recipients!`);
         refreshJobs();

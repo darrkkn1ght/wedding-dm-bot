@@ -14,7 +14,7 @@ const SESSION_SECRET = process.env.SESSION_SECRET || "wedding-dm-bot-secret-2026
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
 
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({ limit: "15mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -22,6 +22,51 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sessions = new Map(); // token -> { cookie, user, jobs: [] }
 const activeWorkers = new Map(); // jobId -> { paused, cancelled }
 const resolvedIdCache = new Map(); // lowercase username -> 20-char hex userId
+
+const SENT_HISTORY_FILE = path.join(__dirname, "data", "sent_history.json");
+let sentHistoryCache = null;
+
+function loadSentHistory() {
+  if (sentHistoryCache) return sentHistoryCache;
+  try {
+    sentHistoryCache = JSON.parse(fs.readFileSync(SENT_HISTORY_FILE, "utf8")) || {};
+  } catch {
+    sentHistoryCache = {};
+  }
+  return sentHistoryCache;
+}
+
+function saveSentHistory() {
+  if (!sentHistoryCache) return;
+  try {
+    fs.mkdirSync(path.dirname(SENT_HISTORY_FILE), { recursive: true });
+    fs.writeFileSync(SENT_HISTORY_FILE, JSON.stringify(sentHistoryCache));
+  } catch {}
+}
+
+function getSentSetForUser(senderUser) {
+  const key = String(senderUser || "default").trim().toLowerCase().replace(/^@/, "");
+  const all = loadSentHistory();
+  if (!Array.isArray(all[key])) all[key] = [];
+  return new Set(all[key].map((x) => String(x).toLowerCase()));
+}
+
+function markSentForUser(senderUser, keys = [], flush = false) {
+  const key = String(senderUser || "default").trim().toLowerCase().replace(/^@/, "");
+  const all = loadSentHistory();
+  if (!Array.isArray(all[key])) all[key] = [];
+  const existing = new Set(all[key].map((x) => String(x).toLowerCase()));
+  let changed = false;
+  for (const k of keys) {
+    const clean = String(k || "").trim().toLowerCase().replace(/^@/, "");
+    if (clean && !existing.has(clean)) {
+      existing.add(clean);
+      all[key].push(clean);
+      changed = true;
+    }
+  }
+  if (flush && changed) saveSentHistory();
+}
 
 async function resolvePlayerId(cookie, usernameOrId) {
   const raw = String(usernameOrId || "").trim().replace(/^@/, "");
@@ -313,11 +358,40 @@ app.get("/api/contacts", requireAuth, async (req, res) => {
 // =========================================================================
 app.post("/api/dm/start", requireAuth, async (req, res) => {
   const messageTemplate = String(req.body?.message || "").trim();
-  const targets = Array.isArray(req.body?.targets) ? req.body.targets : [];
+  const rawTargets = Array.isArray(req.body?.targets) ? req.body.targets : [];
+  const skipDuplicates = req.body?.skipDuplicates !== false;
   const delayMs = Math.min(10000, Math.max(500, Math.floor(Number(req.body?.delayMs) || 1200)));
 
   if (!messageTemplate) return res.status(400).json({ error: "Message text is required." });
-  if (!targets.length) return res.status(400).json({ error: "Select at least 1 contact." });
+  if (!rawTargets.length) return res.status(400).json({ error: "Select at least 1 contact." });
+
+  const senderUser = req.sess.user?.username || "player";
+  const alreadySent = skipDuplicates ? getSentSetForUser(senderUser) : new Set();
+  const seenBatch = new Set();
+  const targets = [];
+  let skippedDupes = 0;
+
+  for (const t of rawTargets) {
+    const idKey = String(t?.id || "").trim().toLowerCase();
+    const uKey = String(t?.username || "").trim().toLowerCase().replace(/^@/, "");
+    const primary = uKey || idKey;
+    if (!primary) continue;
+    if ((uKey && seenBatch.has(uKey)) || (idKey && seenBatch.has(idKey))) {
+      skippedDupes++;
+      continue;
+    }
+    if (skipDuplicates && ((uKey && alreadySent.has(uKey)) || (idKey && alreadySent.has(idKey)))) {
+      skippedDupes++;
+      continue;
+    }
+    if (uKey) seenBatch.add(uKey);
+    if (idKey) seenBatch.add(idKey);
+    targets.push(t);
+  }
+
+  if (!targets.length) {
+    return res.status(400).json({ error: `All ${rawTargets.length} selected player(s) were already messaged! Reset sent history or load new players.` });
+  }
 
   const jobId = "dm_" + crypto.randomBytes(5).toString("hex");
   const job = {
@@ -325,8 +399,11 @@ app.post("/api/dm/start", requireAuth, async (req, res) => {
     total: targets.length,
     sent: 0,
     failed: 0,
+    skippedDupes,
     status: "RUNNING",
-    logs: [`Started broadcast to ${targets.length} contact(s)...`],
+    logs: [
+      `Started broadcast to ${targets.length} contact(s)${skippedDupes ? ` (skipped ${skippedDupes} already messaged)` : ""}...`
+    ],
     createdAt: Date.now()
   };
 
@@ -364,6 +441,7 @@ app.post("/api/dm/start", requireAuth, async (req, res) => {
           if (r.ok) {
             job.sent += 1;
             done = true;
+            markSentForUser(senderUser, [uname, to], job.sent % 10 === 0);
             if (job.sent === 1 || job.sent % 10 === 0 || i === targets.length - 1) {
               job.logs.push(`[${job.sent}/${targets.length}] Sent to @${uname} ✅`);
             }
@@ -381,9 +459,11 @@ app.post("/api/dm/start", requireAuth, async (req, res) => {
         await sleep(delayMs);
       }
 
+      saveSentHistory();
       job.status = worker.cancelled ? "CANCELLED" : "COMPLETED";
       job.logs.push(`Finished! Sent: ${job.sent}, Failed: ${job.failed}.`);
     } catch (err) {
+      saveSentHistory();
       job.status = "FAILED";
       job.logs.push(`Error: ${err.message}`);
     } finally {
@@ -428,13 +508,39 @@ function load12kDirectory() {
 app.get("/api/directory", requireAuth, (req, res) => {
   const all = load12kDirectory();
   const offset = Math.max(0, Math.floor(Number(req.query.offset) || 0));
-  const limit = Math.min(2000, Math.max(1, Math.floor(Number(req.query.limit) || 500)));
+  const rawLimit = Number(req.query.limit);
+  const limit = Math.min(20000, Math.max(1, Math.floor(Number.isFinite(rawLimit) && rawLimit > 0 ? rawLimit : all.length || 12000)));
+  const skipSent = req.query.skipSent !== "0" && req.query.skipSent !== "false";
   const selfUser = String(req.sess.user?.username || "").toLowerCase();
-  const slice = all
+  const sentSet = getSentSetForUser(selfUser);
+
+  const pool = all.filter((u) => {
+    const low = u.toLowerCase();
+    if (low === selfUser) return false;
+    if (skipSent && sentSet.has(low)) return false;
+    return true;
+  });
+
+  const slice = pool
     .slice(offset, offset + limit)
-    .filter((u) => u.toLowerCase() !== selfUser)
     .map((u) => ({ id: u, username: u, name: u }));
-  res.json({ total: all.length, offset, limit, players: slice });
+
+  res.json({
+    total: all.length,
+    unsentTotal: pool.length,
+    alreadySentCount: sentSet.size,
+    offset,
+    limit,
+    players: slice
+  });
+});
+
+app.post("/api/directory/reset-sent", requireAuth, (req, res) => {
+  const key = String(req.sess.user?.username || "default").trim().toLowerCase().replace(/^@/, "");
+  const all = loadSentHistory();
+  all[key] = [];
+  saveSentHistory();
+  res.json({ success: true });
 });
 
 app.listen(PORT, () => {
