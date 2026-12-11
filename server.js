@@ -509,7 +509,7 @@ app.get("/api/directory", requireAuth, (req, res) => {
   const all = load12kDirectory();
   const offset = Math.max(0, Math.floor(Number(req.query.offset) || 0));
   const rawLimit = Number(req.query.limit);
-  const limit = Math.min(20000, Math.max(1, Math.floor(Number.isFinite(rawLimit) && rawLimit > 0 ? rawLimit : all.length || 12000)));
+  const limit = Math.min(50000, Math.max(1, Math.floor(Number.isFinite(rawLimit) && rawLimit > 0 ? rawLimit : all.length || 20000)));
   const skipSent = req.query.skipSent !== "0" && req.query.skipSent !== "false";
   const selfUser = String(req.sess.user?.username || "").toLowerCase();
   const sentSet = getSentSetForUser(selfUser);

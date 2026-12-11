@@ -141,7 +141,7 @@
       <div class="card">
         <div class="tabs" style="margin-bottom:12px;">
           <button type="button" class="tab active" id="modeContactsBtn">My Contacts</button>
-          <button type="button" class="tab" id="modeDirectoryBtn">12,000 City Directory</button>
+          <button type="button" class="tab" id="modeDirectoryBtn">City Directory (16k+)</button>
         </div>
 
         <!-- MY CONTACTS PANE -->
@@ -175,7 +175,7 @@
         <!-- 12,000 CITY DIRECTORY PANE -->
         <div id="directoryPane" class="hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong>City Player Directory (<span id="dirTotal">12,000</span> usernames)</strong>
+            <strong>City Player Directory (<span id="dirTotal">16,523+</span> usernames)</strong>
             <span class="badge b-online" id="dirLoadedBadge">0 loaded</span>
           </div>
           <p style="margin:0 0 10px;font-size:0.82rem;color:var(--muted);">
@@ -187,8 +187,8 @@
               <input id="dirOffset" type="number" min="0" value="0" />
             </div>
             <div>
-              <label>Batch Size (up to all 12k+)</label>
-              <input id="dirLimit" type="number" min="1" max="20000" value="12000" />
+              <label>Batch Size (up to all 16k+)</label>
+              <input id="dirLimit" type="number" min="1" max="50000" value="20000" />
             </div>
           </div>
           <label style="display:flex;align-items:center;gap:8px;margin:4px 0 10px;font-size:0.82rem;cursor:pointer;">
@@ -398,7 +398,7 @@
       $("loadDirBtn").disabled = true;
       try {
         const offset = Math.max(0, Number($("dirOffset").value) || 0);
-        const limit = Math.min(20000, Math.max(1, Number($("dirLimit").value) || 12000));
+        const limit = Math.min(50000, Math.max(1, Number($("dirLimit").value) || 20000));
         const skipSent = $("skipSentCheck")?.checked !== false ? 1 : 0;
         const d = await api(`/api/directory?offset=${offset}&limit=${limit}&skipSent=${skipSent}`);
         directoryPlayers = d.players || [];
