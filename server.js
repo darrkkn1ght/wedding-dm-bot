@@ -514,9 +514,10 @@ app.get("/api/directory", requireAuth, (req, res) => {
   const selfUser = String(req.sess.user?.username || "").toLowerCase();
   const sentSet = getSentSetForUser(selfUser);
 
+  const EXCLUDED_USERS = new Set(["milespete", "valoflaylay"]);
   const pool = all.filter((u) => {
     const low = u.toLowerCase();
-    if (low === selfUser) return false;
+    if (low === selfUser || EXCLUDED_USERS.has(low)) return false;
     if (skipSent && sentSet.has(low)) return false;
     return true;
   });
