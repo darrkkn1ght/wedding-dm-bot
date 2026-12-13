@@ -16,6 +16,9 @@ const USER_AGENT =
 
 app.use(express.json({ limit: "15mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+app.get("/campaign", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -493,23 +496,26 @@ app.post("/api/dm/control", requireAuth, (req, res) => {
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 
-let cached12k = null;
-function load12kDirectory() {
-  if (cached12k) return cached12k;
+const cachedLists = { active: null, all: null };
+function loadDirectoryList(listKind = "all") {
+  const kind = listKind === "active" ? "active" : "all";
+  if (cachedLists[kind]) return cachedLists[kind];
+  const fileName = kind === "active" ? "players_active.txt" : "players_12k.txt";
   try {
-    const raw = fs.readFileSync(path.join(__dirname, "data", "players_12k.txt"), "utf8");
-    cached12k = [...new Set(raw.split(/\r?\n/).map((s) => s.trim().replace(/^@/, "")).filter(Boolean))];
+    const raw = fs.readFileSync(path.join(__dirname, "data", fileName), "utf8");
+    cachedLists[kind] = [...new Set(raw.split(/\r?\n/).map((s) => s.trim().replace(/^@/, "")).filter(Boolean))];
   } catch {
-    cached12k = [];
+    cachedLists[kind] = [];
   }
-  return cached12k;
+  return cachedLists[kind];
 }
 
 app.get("/api/directory", requireAuth, (req, res) => {
-  const all = load12kDirectory();
+  const listKind = req.query.list === "active" ? "active" : "all";
+  const all = loadDirectoryList(listKind);
   const offset = Math.max(0, Math.floor(Number(req.query.offset) || 0));
   const rawLimit = Number(req.query.limit);
-  const limit = Math.min(50000, Math.max(1, Math.floor(Number.isFinite(rawLimit) && rawLimit > 0 ? rawLimit : all.length || 20000)));
+  const limit = Math.min(250000, Math.max(1, Math.floor(Number.isFinite(rawLimit) && rawLimit > 0 ? rawLimit : all.length || 25000)));
   const skipSent = req.query.skipSent !== "0" && req.query.skipSent !== "false";
   const selfUser = String(req.sess.user?.username || "").toLowerCase();
   const sentSet = getSentSetForUser(selfUser);

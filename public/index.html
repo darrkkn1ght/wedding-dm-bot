@@ -141,7 +141,7 @@
       <div class="card">
         <div class="tabs" style="margin-bottom:12px;">
           <button type="button" class="tab active" id="modeContactsBtn">My Contacts</button>
-          <button type="button" class="tab" id="modeDirectoryBtn">City Directory (16k+)</button>
+          <button type="button" class="tab" id="modeDirectoryBtn">Directory (21k / 190k)</button>
         </div>
 
         <!-- MY CONTACTS PANE -->
@@ -172,23 +172,30 @@
           <div id="contactList" class="contact-list"></div>
         </div>
 
-        <!-- 12,000 CITY DIRECTORY PANE -->
+        <!-- CITY DIRECTORY PANE -->
         <div id="directoryPane" class="hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong>City Player Directory (<span id="dirTotal">16,523+</span> usernames)</strong>
+            <strong>Player Directory (<span id="dirTotal">21,252</span> usernames)</strong>
             <span class="badge b-online" id="dirLoadedBadge">0 loaded</span>
           </div>
           <p style="margin:0 0 10px;font-size:0.82rem;color:var(--muted);">
-            Load all unsent city players at once or in batches. Already-messaged players are automatically skipped so nobody gets messaged twice.
+            Choose <b>Active Players (21k+)</b> for highest replies, or <b>Full Directory (190k+)</b> for wide campaigns. Already-messaged players are skipped.
           </p>
+          <div style="margin-bottom:8px;">
+            <label>Target List</label>
+            <select id="dirListKind">
+              <option value="active">Active / Live Players Only (21,252)</option>
+              <option value="all">Full City Directory (190,490)</option>
+            </select>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div>
               <label>Start From (#)</label>
               <input id="dirOffset" type="number" min="0" value="0" />
             </div>
             <div>
-              <label>Batch Size (up to all 16k+)</label>
-              <input id="dirLimit" type="number" min="1" max="50000" value="20000" />
+              <label>Batch Size (up to 250k)</label>
+              <input id="dirLimit" type="number" min="1" max="250000" value="25000" />
             </div>
           </div>
           <label style="display:flex;align-items:center;gap:8px;margin:4px 0 10px;font-size:0.82rem;cursor:pointer;">
@@ -397,10 +404,11 @@
     $("loadDirBtn").addEventListener("click", async () => {
       $("loadDirBtn").disabled = true;
       try {
+        const listKind = $("dirListKind")?.value || "active";
         const offset = Math.max(0, Number($("dirOffset").value) || 0);
-        const limit = Math.min(50000, Math.max(1, Number($("dirLimit").value) || 20000));
+        const limit = Math.min(250000, Math.max(1, Number($("dirLimit").value) || 25000));
         const skipSent = $("skipSentCheck")?.checked !== false ? 1 : 0;
-        const d = await api(`/api/directory?offset=${offset}&limit=${limit}&skipSent=${skipSent}`);
+        const d = await api(`/api/directory?list=${encodeURIComponent(listKind)}&offset=${offset}&limit=${limit}&skipSent=${skipSent}`);
         directoryPlayers = d.players || [];
         $("dirTotal").textContent = Number(d.total || 0).toLocaleString();
         if ($("dirSentCount")) $("dirSentCount").textContent = Number(d.alreadySentCount || 0).toLocaleString();
